@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1f4e79">
+<title>יציאות מחסן</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root { --main:#1f4e79; --ok:#1e7e34; --warn:#b26a00; --err:#b00020; --bg:#f4f6f9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:#222; }
+  header { background:var(--main); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; margin:0; }
+  header button { background:transparent; color:#fff; border:1px solid #fff8; border-radius:6px; padding:6px 10px; font-size:13px; }
+  main { padding:16px; max-width:520px; margin:0 auto; }
+  .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 3px #0002; margin-bottom:14px; }
+  label { display:block; font-weight:600; margin:10px 0 6px; }
+  input, textarea { width:100%; font-size:18px; padding:12px; border:1px solid #ccc; border-radius:8px; }
+  input[inputmode=numeric] { text-align:center; }
+  .big { width:100%; font-size:20px; padding:16px; border:0; border-radius:10px; color:#fff; background:var(--main); margin-top:12px; }
+  .big.save { background:var(--ok); }
+  .big:disabled { opacity:.5; }
+  .qty { display:flex; gap:8px; }
+  .qty button { width:64px; font-size:26px; border:1px solid #ccc; border-radius:8px; background:#fff; }
+  #reader { width:100%; margin-top:10px; border-radius:10px; overflow:hidden; }
+  .status { padding:10px 12px; border-radius:8px; margin-top:12px; font-size:15px; display:none; }
+  .status.ok { display:block; background:#e6f4ea; color:var(--ok); }
+  .status.warn { display:block; background:#fff4e0; color:var(--warn); }
+  .status.err { display:block; background:#fde7ea; color:var(--err); }
+  .muted { color:#666; font-size:14px; }
+  ul { list-style:none; padding:0; margin:0; }
+  li { padding:8px 0; border-bottom:1px solid #eee; font-size:15px; display:flex; justify-content:space-between; gap:8px; }
+  li:last-child { border-bottom:0; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📦 יציאות מחסן</h1>
+  <div><span id="who" class="muted" style="color:#fff"></span> <button id="logoutBtn" class="hidden">החלף עובד</button></div>
+</header>
+
+<main>
+  <!-- מסך כניסה -->
+  <section id="loginView" class="card hidden">
+    <h2 style="margin-top:0">כניסת עובד</h2>
+    <label for="pin">קוד אישי</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="הקלידו את הקוד האישי">
+    <button id="loginBtn" class="big">כניסה</button>
+    <div id="loginStatus" class="status"></div>
+  </section>
+
+  <!-- מסך סריקה -->
+  <section id="scanView" class="hidden">
+    <div class="card">
+      <button id="scanBtn" class="big">📷 סרוק ברקוד</button>
+      <div id="reader" class="hidden"></div>
+
+      <label for="barcode">מק"ט / ברקוד</label>
+      <input id="barcode" autocomplete="off" placeholder="נסרק אוטומטית, או הקלדה ידנית">
+
+      <label for="qty">כמות</label>
+      <div class="qty">
+        <button type="button" id="minus">−</button>
+        <input id="qty" type="number" inputmode="numeric" min="1" value="1">
+        <button type="button" id="plus">+</button>
+      </div>
+
+      <label for="note">הערה (לא חובה)</label>
+      <input id="note" autocomplete="off" placeholder="למשל: פרויקט / לקוח / רכב">
+
+      <button id="saveBtn" class="big save">✔ שמור יציאה</button>
+      <div id="scanStatus" class="status"></div>
+      <p id="pendingInfo" class="muted"></p>
+    </div>
+
+    <div class="card">
+      <strong>רישומים אחרונים מהטלפון הזה</strong>
+      <ul id="recent"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== הגדרות: עדכנו את שני הערכים האלה ===== */
+const API_URL = 'PASTE-YOUR-WEB-APP-URL-HERE';   // כתובת ה-Web App מ-Apps Script (מסתיימת ב-/exec)
+const API_KEY = 'CHANGE-ME-7f3k9q';              // אותו ערך כמו API_KEY בקוד של הגיליון
+/* ============================================= */
+
+const $ = id => document.getElementById(id);
+const store = {
+  get user() { try { return JSON.parse(localStorage.getItem('wh_user')); } catch { return null; } },
+  set user(v) { v ? localStorage.setItem('wh_user', JSON.stringify(v)) : localStorage.removeItem('wh_user'); },
+  get pending() { try { return JSON.parse(localStorage.getItem('wh_pending')) || []; } catch { return []; } },
+  set pending(v) { localStorage.setItem('wh_pending', JSON.stringify(v)); },
+  get recent() { try { return JSON.parse(localStorage.getItem('wh_recent')) || []; } catch { return []; } },
+  set recent(v) { localStorage.setItem('wh_recent', JSON.stringify(v.slice(0, 15))); }
+};
+
+function newId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+function show(el, cls, text) { el.className = 'status ' + cls; el.textContent = text; }
+
+async function api(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ key: API_KEY }, payload))
+  });
+  return res.json();
+}
+
+/* ---------- כניסה ---------- */
+function render() {
+  const u = store.user;
+  $('loginView').classList.toggle('hidden', !!u);
+  $('scanView').classList.toggle('hidden', !u);
+  $('logoutBtn').classList.toggle('hidden', !u);
+  $('who').textContent = u ? u.name : '';
+  renderRecent();
+  renderPending();
+}
+
+$('loginBtn').onclick = async () => {
+  const pin = $('pin').value.trim();
+  if (!pin) return show($('loginStatus'), 'err', 'יש להקליד קוד אישי');
+  $('loginBtn').disabled = true;
+  show($('loginStatus'), 'warn', 'בודק...');
+  try {
+    const r = await api({ action: 'login', pin });
+    if (r.ok) { store.user = { name: r.name, pin }; $('pin').value = ''; render(); }
+    else show($('loginStatus'), 'err', r.error || 'הכניסה נכשלה');
+  } catch (e) {
+    show($('loginStatus'), 'err', 'אין חיבור לשרת. בדקו קליטה ונסו שוב.');
+  } finally { $('loginBtn').disabled = false; }
+};
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+$('logoutBtn').onclick = () => {
+  if (store.pending.length && !confirm('יש רישומים שעוד לא נשלחו. הם יישלחו בשם העובד הבא. להמשיך?')) return;
+  store.user = null; render();
+};
+
+/* ---------- סריקה ---------- */
+let scanner = null;
+
+async function stopScanner() {
+  if (scanner) { try { await scanner.stop(); } catch {} try { scanner.clear(); } catch {} scanner = null; }
+  $('reader').classList.add('hidden');
+  $('scanBtn').textContent = '📷 סרוק ברקוד';
+}
+
+$('scanBtn').onclick = async () => {
+  if (scanner) return stopScanner();
+  $('reader').classList.remove('hidden');
+  $('scanBtn').textContent = '✖ סגור מצלמה';
+  scanner = new Html5Qrcode('reader');
+  try {
+    await scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: (w, h) => ({ width: Math.floor(w * 0.85), height: Math.floor(Math.min(h, w) * 0.5) }) },
+      async text => {
+        $('barcode').value = text.trim();
+        if (navigator.vibrate) navigator.vibrate(120);
+        await stopScanner();
+        $('qty').focus(); $('qty').select();
+        show($('scanStatus'), 'ok', 'נסרק: ' + text.trim());
+      },
+      () => {}
+    );
+  } catch (e) {
+    await stopScanner();
+    show($('scanStatus'), 'err', 'לא ניתן לפתוח את המצלמה. אשרו הרשאת מצלמה בדפדפן, או הקלידו את המק"ט ידנית.');
+  }
+};
+
+$('plus').onclick = () => { $('qty').value = Math.max(1, (parseInt($('qty').value) || 0) + 1); };
+$('minus').onclick = () => { $('qty').value = Math.max(1, (parseInt($('qty').value) || 1) - 1); };
+
+$('saveBtn').onclick = async () => {
+  const barcode = $('barcode').value.trim();
+  const qty = Number($('qty').value);
+  if (!barcode) return show($('scanStatus'), 'err', 'חסר מק"ט: סרקו או הקלידו');
+  if (!(qty > 0)) return show($('scanStatus'), 'err', 'כמות חייבת להיות גדולה מ-0');
+
+  const rec = { id: newId(), barcode, qty, note: $('note').value.trim(), scannedAt: new Date().toISOString() };
+  store.pending = store.pending.concat(rec);
+  store.recent = [Object.assign({ sent: false }, rec)].concat(store.recent);
+
+  $('barcode').value = ''; $('qty').value = 1; $('note').value = '';
+  renderRecent(); renderPending();
+  await flush(true);
+};
+
+/* ---------- שליחה ותור לא-מקוון ---------- */
+let flushing = false;
+async function flush(userAction) {
+  const u = store.user;
+  const batch = store.pending;
+  if (flushing || !u || !batch.length) return;
+  flushing = true;
+  try {
+    const r = await api({ action: 'scan', pin: u.pin, scans: batch });
+    if (!r.ok) {
+      show($('scanStatus'), 'err', 'השמירה נדחתה: ' + (r.error || 'שגיאה'));
+      return;
+    }
+    const done = new Set(r.accepted || []);
+    store.pending = store.pending.filter(p => !done.has(p.id));
+    store.recent = store.recent.map(x => done.has(x.id) ? Object.assign(x, { sent: true }) : x);
+    if (userAction) show($('scanStatus'), 'ok', '✔ נשמר בגיליון');
+  } catch (e) {
+    if (userAction) show($('scanStatus'), 'warn', 'אין חיבור. הרישום נשמר בטלפון ויישלח אוטומטית כשהחיבור יחזור.');
+  } finally {
+    flushing = false;
+    renderRecent(); renderPending();
+  }
+}
+
+function renderPending() {
+  const n = store.pending.length;
+  $('pendingInfo').textContent = n ? `ממתינים לשליחה: ${n}` : '';
+}
+
+function renderRecent() {
+  const list = store.recent;
+  $('recent').innerHTML = list.length ? '' : '<li class="muted">אין רישומים עדיין</li>';
+  list.forEach(r => {
+    const li = document.createElement('li');
+    const t = new Date(r.scannedAt).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    li.innerHTML = '<span></span><span class="muted"></span>';
+    li.children[0].textContent = `${r.barcode} × ${r.qty}`;
+    li.children[1].textContent = `${t} ${r.sent ? '✔' : '⏳'}`;
+    $('recent').appendChild(li);
+  });
+}
+
+window.addEventListener('online', () => flush(false));
+setInterval(() => flush(false), 30000);
+render();
+flush(false);
+</script>
+</body>
+</html>
