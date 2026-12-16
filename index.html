@@ -51,6 +51,11 @@
   body.login-page #loginView { padding:24px; background:rgba(255,255,255,.88); border:1px solid rgba(255,255,255,.72); border-radius:20px; box-shadow:0 16px 48px rgba(0,0,0,.3); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
   body.login-page #loginView h2 { font-size:25px; margin-bottom:8px; }
   .login-subtitle { margin:0 0 16px; color:#52616a; line-height:1.5; }
+  @media (max-width:600px) {
+    body.login-page { background-size:auto 118%; background-position:center top; }
+    body.login-page main { align-items:flex-start; padding-top:16px; padding-bottom:24px; }
+    body.login-page #loginView { margin-bottom:0; }
+  }
   label { display:block; font-weight:600; margin:10px 0 6px; }
   input, textarea { width:100%; font-size:18px; padding:12px; border:1px solid #ccc; border-radius:8px; }
   input[inputmode=numeric] { text-align:center; }
