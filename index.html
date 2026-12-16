@@ -33,6 +33,7 @@
     background-repeat:no-repeat;
   }
   header { background:var(--main); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+  body.login-page header { background:rgba(13,48,55,.62); border-bottom:1px solid #fff3; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
   header .brand { display:flex; align-items:center; gap:10px; min-width:0; }
   header .brand img { display:block; width:116px; height:56px; object-fit:cover; border-radius:5px; background:#fff; }
   header h1 { font-size:18px; margin:0; }
@@ -44,10 +45,12 @@
     header h1 { font-size:15px; }
   }
   main { padding:16px; max-width:520px; margin:0 auto; }
-  body.login-page main { flex:1; width:100%; display:flex; align-items:center; }
-  body.login-page #loginView { width:100%; }
+  body.login-page main { flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; padding-bottom:clamp(32px,7vh,64px); }
+  body.login-page #loginView { width:100%; max-width:420px; }
   .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 3px #0002; margin-bottom:14px; }
-  body.login-page #loginView { background:rgba(255,255,255,.96); box-shadow:0 12px 40px rgba(0,0,0,.28); }
+  body.login-page #loginView { padding:24px; background:rgba(255,255,255,.88); border:1px solid rgba(255,255,255,.72); border-radius:20px; box-shadow:0 16px 48px rgba(0,0,0,.3); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  body.login-page #loginView h2 { font-size:25px; margin-bottom:8px; }
+  .login-subtitle { margin:0 0 16px; color:#52616a; line-height:1.5; }
   label { display:block; font-weight:600; margin:10px 0 6px; }
   input, textarea { width:100%; font-size:18px; padding:12px; border:1px solid #ccc; border-radius:8px; }
   input[inputmode=numeric] { text-align:center; }
@@ -101,10 +104,11 @@
 <main>
   <!-- מסך כניסה -->
   <section id="loginView" class="card hidden">
-    <h2 style="margin-top:0">כניסת עובד</h2>
+    <h2 style="margin-top:0">ברוכים הבאים</h2>
+    <p class="login-subtitle">התחברו כדי להתחיל רישום יציאת פריט</p>
     <label for="pin">קוד אישי</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="הקלידו את הקוד האישי">
-    <button id="loginBtn" class="big">כניסה</button>
+    <button id="loginBtn" class="big">כניסה למערכת</button>
     <div id="loginStatus" class="status"></div>
   </section>
 
