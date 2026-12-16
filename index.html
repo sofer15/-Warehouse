@@ -33,11 +33,24 @@
     background-size:cover;
     background-repeat:no-repeat;
   }
+  body.scan-page { min-height:100vh; position:relative; isolation:isolate; background-color:#143c44; }
+  body.scan-page::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    background-image:linear-gradient(180deg,rgba(8,35,42,.3),rgba(8,35,42,.52)),url('assets/ge-vernova-windfarm-bg.jpg');
+    background-position:center;
+    background-size:cover;
+    background-repeat:no-repeat;
+  }
   .login-brand { position:absolute; top:14px; left:14px; z-index:2; width:156px; max-width:45vw; }
   .login-brand img { display:block; width:100%; height:auto; filter:drop-shadow(0 1px 3px rgba(0,0,0,.24)); }
   header { background:var(--main); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
   body.login-page header { display:none; }
+  body.scan-page header { background:rgba(13,48,55,.82); border-bottom:1px solid #fff3; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
   header .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  body.scan-page header .brand { flex-direction:row-reverse; }
   header .brand img { display:block; width:148px; height:38px; object-fit:contain; border-radius:5px; background:#fff; }
   header h1 { font-size:18px; margin:0; }
   header button { background:transparent; color:#fff; border:1px solid #fff8; border-radius:6px; padding:6px 10px; font-size:13px; }
@@ -52,6 +65,10 @@
   body.login-page #loginView { width:100%; max-width:320px; }
   .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 3px #0002; margin-bottom:14px; }
   body.login-page #loginView { padding:14px 16px; background:rgba(255,255,255,.9); border:1px solid rgba(255,255,255,.78); border-radius:16px; box-shadow:0 12px 32px rgba(0,0,0,.24); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  body.scan-page .card { background:rgba(255,255,255,.93); border:1px solid rgba(255,255,255,.76); border-radius:18px; box-shadow:0 12px 32px rgba(0,0,0,.22); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  body.scan-page #scanBtn { background:#087475; }
+  body.scan-page .big.alt { background:#506a70; }
+  body.scan-page .qty button { border-color:#cbd9da; color:#31545a; }
   body.login-page #loginView h2 { font-size:20px; margin-bottom:4px; }
   body.login-page #loginView .login-subtitle { margin-bottom:8px; }
   body.login-page #loginView label { margin:8px 0 5px; font-size:15px; }
@@ -62,6 +79,11 @@
     body.login-page { background-size:cover; background-position:center; }
     body.login-page main { align-items:flex-start; padding-top:70px; padding-bottom:24px; }
     body.login-page #loginView { margin-bottom:0; }
+    body.scan-page header { flex-wrap:wrap; gap:8px; padding:10px 12px; }
+    body.scan-page header .brand { flex:1 1 100%; justify-content:space-between; gap:8px; }
+    body.scan-page header .brand img { width:112px; height:28px; }
+    body.scan-page header h1 { font-size:16px; white-space:nowrap; }
+    body.scan-page header > div:last-child { display:flex; width:100%; justify-content:space-between; align-items:center; gap:8px; }
   }
   label { display:block; font-weight:600; margin:10px 0 6px; }
   input, textarea { width:100%; font-size:18px; padding:12px; border:1px solid #ccc; border-radius:8px; }
@@ -231,6 +253,7 @@ $('resClose').onclick = () => { $('result').className = 'hidden'; };
 function render() {
   const u = store.user;
   document.body.classList.toggle('login-page', !u);
+  document.body.classList.toggle('scan-page', !!u);
   $('loginBrand').classList.toggle('hidden', !!u);
   $('loginView').classList.toggle('hidden', !!u);
   $('scanView').classList.toggle('hidden', !u);
