@@ -11,6 +11,7 @@
 | `assets/ge-vernova-windfarm-bg.jpg` | GitHub Pages | רקע מלא למסך הכניסה, עם כרטיס התחברות צף מעליו |
 | `assets/ge-vernova-logo.png` | GitHub Pages | סמל GE Vernova בכותרת האפליקציה |
 | `assets/ge-vernova-login-logo.png` | GitHub Pages | סמל שקוף שמשתלב ברקע במסך הכניסה |
+| `assets/ge-vernova-icon-*.png`, `manifest.webmanifest` | GitHub Pages | אייקון לדפדפן ולשמירת האפליקציה במסך הבית |
 | `Code.gs` | Google Apps Script, מוצמד לגיליון "יומן מחסן רוח בראשית" | מקבל POST ומוסיף שורות לגיליון |
 
 ## שיתוף הקישור

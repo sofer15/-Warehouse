@@ -1,0 +1,21 @@
+{
+  "name": "GE Vernova - יומן יציאות מחסן",
+  "short_name": "יציאות מחסן",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1f4e79",
+  "icons": [
+    {
+      "src": "assets/ge-vernova-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ge-vernova-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
