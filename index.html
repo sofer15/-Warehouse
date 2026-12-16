@@ -7,11 +7,15 @@
 <meta name="description" content="רישום מהיר של יציאות מחסן: סריקת ברקוד או צילום מק״ט, הזנת כמות ושליחה ליומן.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
-<meta property="og:site_name" content="יומן יציאות מחסן">
-<meta property="og:title" content="📦 יומן יציאות מחסן">
+<meta property="og:site_name" content="GE Vernova · יומן יציאות מחסן">
+<meta property="og:title" content="GE Vernova | יומן יציאות מחסן">
 <meta property="og:description" content="רושמים יציאת פריט בקלות מהטלפון — סורקים ברקוד או מצלמים מק״ט, מזינים כמות ושולחים ליומן.">
 <meta property="og:url" content="https://sofer15.github.io/-Warehouse/">
-<title>יציאות מחסן</title>
+<meta property="og:image" content="https://sofer15.github.io/-Warehouse/assets/ge-vernova-banner.jpg">
+<meta property="og:image:alt" content="GE Vernova — אנרגיה ורוח">
+<meta property="og:image:width" content="1349">
+<meta property="og:image:height" content="654">
+<title>GE Vernova | יציאות מחסן</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -19,8 +23,16 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:#222; }
   header { background:var(--main); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
+  header .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  header .brand img { display:block; width:116px; height:56px; object-fit:cover; border-radius:5px; background:#fff; }
   header h1 { font-size:18px; margin:0; }
   header button { background:transparent; color:#fff; border:1px solid #fff8; border-radius:6px; padding:6px 10px; font-size:13px; }
+  @media (max-width:380px) {
+    header { padding:10px 12px; }
+    header .brand { gap:7px; }
+    header .brand img { width:82px; height:40px; }
+    header h1 { font-size:15px; }
+  }
   main { padding:16px; max-width:520px; margin:0 auto; }
   .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 3px #0002; margin-bottom:14px; }
   label { display:block; font-weight:600; margin:10px 0 6px; }
@@ -66,7 +78,10 @@
 </head>
 <body>
 <header>
-  <h1>📦 יציאות מחסן</h1>
+  <div class="brand">
+    <img src="assets/ge-vernova-banner.jpg" alt="GE Vernova">
+    <h1>יומן יציאות מחסן</h1>
+  </div>
   <div><span id="who" class="muted" style="color:#fff"></span> <button id="logoutBtn" class="hidden">החלף עובד</button></div>
 </header>
 

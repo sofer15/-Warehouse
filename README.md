@@ -7,6 +7,7 @@
 | קובץ | איפה רץ | תפקיד |
 |---|---|---|
 | `index.html` | GitHub Pages: https://sofer15.github.io/-Warehouse/ | דף הסריקה לנייד (HTML/JS יחיד, ללא build) |
+| `assets/ge-vernova-banner.jpg` | GitHub Pages | מיתוג GE Vernova בכותרת ובתצוגה המקדימה של קישור |
 | `Code.gs` | Google Apps Script, מוצמד לגיליון "יומן מחסן רוח בראשית" | מקבל POST ומוסיף שורות לגיליון |
 
 ## שיתוף הקישור
