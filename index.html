@@ -22,6 +22,16 @@
   :root { --main:#1f4e79; --ok:#1e7e34; --warn:#b26a00; --err:#b00020; --bg:#f4f6f9; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:#222; }
+  body.login-page {
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    background-color:#143c44;
+    background-image:linear-gradient(135deg,rgba(8,35,42,.66),rgba(8,35,42,.32)),url('assets/ge-vernova-banner.jpg');
+    background-position:center;
+    background-size:cover;
+    background-repeat:no-repeat;
+  }
   header { background:var(--main); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; }
   header .brand { display:flex; align-items:center; gap:10px; min-width:0; }
   header .brand img { display:block; width:116px; height:56px; object-fit:cover; border-radius:5px; background:#fff; }
@@ -34,7 +44,10 @@
     header h1 { font-size:15px; }
   }
   main { padding:16px; max-width:520px; margin:0 auto; }
+  body.login-page main { flex:1; width:100%; display:flex; align-items:center; }
+  body.login-page #loginView { width:100%; }
   .card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 3px #0002; margin-bottom:14px; }
+  body.login-page #loginView { background:rgba(255,255,255,.96); box-shadow:0 12px 40px rgba(0,0,0,.28); }
   label { display:block; font-weight:600; margin:10px 0 6px; }
   input, textarea { width:100%; font-size:18px; padding:12px; border:1px solid #ccc; border-radius:8px; }
   input[inputmode=numeric] { text-align:center; }
@@ -200,6 +213,7 @@ $('resClose').onclick = () => { $('result').className = 'hidden'; };
 /* ---------- כניסה ---------- */
 function render() {
   const u = store.user;
+  document.body.classList.toggle('login-page', !u);
   $('loginView').classList.toggle('hidden', !!u);
   $('scanView').classList.toggle('hidden', !u);
   $('logoutBtn').classList.toggle('hidden', !u);
