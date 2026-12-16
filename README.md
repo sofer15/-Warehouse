@@ -8,8 +8,8 @@
 |---|---|---|
 | `index.html` | GitHub Pages: https://sofer15.github.io/-Warehouse/ | דף הסריקה לנייד (HTML/JS יחיד, ללא build) |
 | `assets/ge-vernova-banner.jpg` | GitHub Pages | תמונת תצוגה מקדימה של קישור |
-| `assets/ge-vernova-login-bg.jpg` | GitHub Pages | תמונת רקע חתוכה למסך הכניסה, עם הלוגו והנוף וללא הכיתוב התחתון |
-| `assets/ge-vernova-logo.png` | GitHub Pages | סמל GE Vernova בכותרת האפליקציה |
+| `assets/ge-vernova-windfarm-bg.jpg` | GitHub Pages | רקע מלא למסך הכניסה, עם כרטיס התחברות צף מעליו |
+| `assets/ge-vernova-logo.png` | GitHub Pages | סמל GE Vernova במסך הכניסה ובכותרת האפליקציה |
 | `Code.gs` | Google Apps Script, מוצמד לגיליון "יומן מחסן רוח בראשית" | מקבל POST ומוסיף שורות לגיליון |
 
 ## שיתוף הקישור
